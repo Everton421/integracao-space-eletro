@@ -1,8 +1,7 @@
 import { Request, Response, NextFunction } from "express";
-import { conn_api, database_api } from "../database/databaseConfig";
+import {  database_api } from "../database/databaseConfig";
 import axios from "axios";
-import { TokenController } from "../controllers/token/tokenController";
-import { TokenModelo } from "../models/token/tokenModelo";
+import { TokenModelo } from "../modules/authorization/data-acess/tokenModelo";
 
 
 export async function verificaToken(req: Request, res: Response, next: NextFunction) {
@@ -77,10 +76,7 @@ export async function verificaToken(req: Request, res: Response, next: NextFunct
                 } else {
                     next();
                 }
-
             }
-
-
 }
 
 
@@ -90,7 +86,6 @@ export async function verificaTokenTarefas() {
     const client_id = process.env.CLIENT_ID;
     const client_secret = process.env.CLIENT_SECRET;
     const urlAuthorize = `https://www.bling.com.br/Api/v3/oauth/authorize?response_type=code&client_id=${process.env.CLIENT_ID}&state=f0a329cc3a9c94fa12f00186e09be104`
-   
    
     const url_bling:any = process.env.BASE_URL
      

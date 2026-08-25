@@ -1,16 +1,20 @@
-import express,{NextFunction, Request,Response} from 'express';
-import "express-async-errors";
+import bodyParser from 'body-parser';
 import cors from 'cors';
+import 'dotenv/config';
+import express, { NextFunction, Request, Response } from 'express';
+import "express-async-errors";
+import path from 'path';
 const https = require('https');
 const fs = require('fs');
-import 'dotenv/config';
-import bodyParser from 'body-parser';
-import path from 'path'; 
 
+import { ApplicationConfigDataAcess } from './modules/application-config/data-acess/application-config-data-acess';
+import { ProductApplicationDataAcess } from './modules/products/data-acess/product-application-data-acess/product-application-data-acess';
+import { ProductErpDataAcess } from './modules/products/data-acess/product-erp-data-acess/product-erp-data-acess';
+import { SendInventoryJob } from './modules/products/job/send-inventory-job';
+import { GetDefaultDeposit } from './modules/products/services/get-default-deposit';
+import { SendInventoryService } from './modules/products/services/send-inventory-sevice';
 import { router } from './routes';
-import { conn } from './database/databaseConfig';
-import { apiController } from './controllers/apiController/apiController';
-import { verificaTokenTarefas } from './Middlewares/TokenMiddleware';
+import ConfigApi from './shared/api';
 
         const app = express();
 
@@ -34,15 +38,31 @@ import { verificaTokenTarefas } from './Middlewares/TokenMiddleware';
                         messsage: 'internal server error.'
                     })
                 })
+                async function tarefas(){
+                    const applicationConfigDataAcess = new ApplicationConfigDataAcess();
 
-                async function tarefas(){ 
-                 const aux = new apiController();
-                const main = await aux.main();
-            }
+                        const productErpDataAcess = new ProductErpDataAcess();
+                        const productApplicationDataAcess = new ProductApplicationDataAcess();
+                        const api = new ConfigApi();
+                        const getDefaultDeposit = new GetDefaultDeposit(productApplicationDataAcess, api);
 
-            tarefas();
+                        const sendInventoryService = new SendInventoryService(productErpDataAcess,productApplicationDataAcess,api,getDefaultDeposit);
+                        const sendInventoryJob = new SendInventoryJob( productApplicationDataAcess, sendInventoryService);
+                        const resultConfig = await applicationConfigDataAcess.buscaConfig();
 
-                const PORT_API = process.env.PORT_API; // Porta padrão para HTTPS
+                        if(resultConfig.length > 0){
+                            const config = resultConfig[0];
+
+                            if (config.enviar_estoque === 1) {
+                                await sendInventoryJob.execute();
+                            } 
+                       }else{
+                    
+                        }
+                  } 
+      
+                  tarefas()
+                const PORT_API = process.env.PORT; // Porta padrão para HTTPS
 
 
 
