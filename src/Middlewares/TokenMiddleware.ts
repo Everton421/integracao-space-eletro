@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import {  database_api } from "../database/databaseConfig";
 import axios from "axios";
-import { TokenModelo } from "../modules/authorization/data-acess/tokenModelo";
+import { TokenDataAcess } from "../modules/authorization/data-acess/token-data-acess";
 
 
 export async function verificaToken(req: Request, res: Response, next: NextFunction) {
@@ -13,16 +13,16 @@ export async function verificaToken(req: Request, res: Response, next: NextFunct
               
                const url_bling:any = process.env.BASE_URL
                 
-              const objToken = new TokenModelo();
+              const objToken = new TokenDataAcess();
 
-    const tokenBD:any = await objToken.buscaToken(); // token registrado no banco 
+    const tokenBD:any = await objToken.findToken(); // token registrado no banco 
 
             if (!tokenBD[0] || tokenBD[0] === undefined ) { // Se não houver token registrado, redireciona para a rota de autorizaçao 
                 console.log(tokenBD[0]);
                 res.redirect(urlAuthorize)
             } else {
                 
-                const verificacao = objToken.verificaExpiracao(tokenBD[0]);
+                const verificacao = objToken.checkExpiration(tokenBD[0]);
                 if (verificacao === false) {
                     const refreshToken = tokenBD[0].refresh_token;
                        
@@ -50,7 +50,7 @@ export async function verificaToken(req: Request, res: Response, next: NextFunct
 
                               if (responseToken.status === 200) {
                              // console.log("Refresh token obtido", responseToken)
-                                  objToken.insereToken(responseToken.data, database_api);
+                                  objToken.insertToken(responseToken.data, database_api);
 
                                   next();
                             }
@@ -89,15 +89,15 @@ export async function verificaTokenTarefas() {
    
     const url_bling:any = process.env.BASE_URL
      
-   const objToken = new TokenModelo();
+   const objToken = new TokenDataAcess();
 
-const tokenBD:any = await objToken.buscaToken(); // token registrado no banco 
+const tokenBD:any = await objToken.findToken(); // token registrado no banco 
 
  if (!tokenBD[0] || tokenBD[0] === undefined ) { // Se não houver token registrado, redireciona para a rota de autorizaçao 
      console.log(tokenBD[0]);
  } else {
      
-     const verificacao = objToken.verificaExpiracao(tokenBD[0]);
+     const verificacao = objToken.checkExpiration(tokenBD[0]);
      if (verificacao === false) {
          const refreshToken = tokenBD[0].refresh_token;
             console.log('atualizando token')
@@ -125,7 +125,7 @@ const tokenBD:any = await objToken.buscaToken(); // token registrado no banco
 
                    if (responseToken.status === 200) {
                     console.log("  token obtido", responseToken.status)
-                       objToken.insereToken(responseToken.data, database_api);
+                       objToken.insertToken(responseToken.data, database_api);
 
                  }
              

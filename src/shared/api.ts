@@ -1,6 +1,5 @@
 import axios from "axios";
-import { TokenModelo } from "../modules/auth/data-acess/tokenModelo";
-import { conn_api, database_api } from "../database/databaseConfig";
+import { TokenDataAcess } from "../modules/authorization/data-acess/token-data-acess";
 
 export class ConfigApi {
     config: any;
@@ -11,8 +10,8 @@ export class ConfigApi {
 
     async configurarApi() {
         try {
-            const aux = new TokenModelo();
-            const tokenObj: any = await aux.buscaToken(); // Obtém o token usando o método buscaToken()
+            const aux = new TokenDataAcess();
+            const tokenObj: any = await aux.findToken(); // Obtém o token usando o método findToken()
             const url_bling = process.env.BASE_URL;
             const token = tokenObj[0].token; // Obtém o token do objeto retornado
 

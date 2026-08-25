@@ -1,8 +1,9 @@
 import { conn_api,database_api } from "../../../database/databaseConfig";
-export class TokenModelo{
+
+export class TokenDataAcess{
     public token?:any;
 
-async insereToken(json:any, database:any){
+async insertToken(json:any, database:any){
     return new Promise(async (resolve, reject) => {
       const {
           access_token,
@@ -36,7 +37,7 @@ async insereToken(json:any, database:any){
     }
 
 
-    async  buscaToken(){
+    async  findToken(){
         const sql = `SELECT * FROM ${database_api}.tokens WHERE Id = 1`;
         return new Promise( async (resolve, reject)=>{
             await conn_api.query(sql, (err, result) => {
@@ -53,7 +54,7 @@ async insereToken(json:any, database:any){
       // valida se o token esta valido com base na data de criação e no tempo de expiração
     // retornando true para token valido
     // e false para token invalido
-    verificaExpiracao(token: any) {
+    checkExpiration(token: any) {
         const now = new Date();
         const dataAtual = now.getTime(); // Obtém o timestamp atual em milissegundos
     

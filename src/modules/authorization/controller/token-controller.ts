@@ -1,10 +1,10 @@
 import axios from "axios";
 import { conn_api, database_api } from "../../../database/databaseConfig";
 import { NextFunction, Request, Response } from "express";
-import { TokenModelo } from "../data-acess/tokenModelo";
+import { TokenDataAcess } from "../data-acess/token-data-acess";
 export class TokenController{
 
- objToken = new TokenModelo();
+ objToken = new TokenDataAcess();
 
    async obterToken(req:Request ,res:Response, next:NextFunction){
     const client_id = process.env.CLIENT_ID;
@@ -33,7 +33,7 @@ export class TokenController{
         //res.status(200).json(apiToken.data); // Retorna a resposta como JSON
         if( apiToken.status === 200){
          try{
-          let dadosinseridos = await this.objToken.insereToken(apiToken.data, database_api);
+          let dadosinseridos = await this.objToken.insertToken(apiToken.data, database_api);
              res.redirect('/')
             
         }catch(err){

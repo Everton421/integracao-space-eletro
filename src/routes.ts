@@ -1,8 +1,6 @@
 import { Router } from "express";
   
 import 'dotenv/config';
-import { verificaToken } from "./Middlewares/TokenMiddleware";
-import { TokenController } from "./modules/auth/controller/token-controller";
 import { ProdutoController } from "./modules/products/controller/ProdutoController";
 import { ProductApplicationDataAcess } from "./modules/products/data-acess/product-application-data-acess/product-application-data-acess";
 import { ProductErpDataAcess } from "./modules/products/data-acess/product-erp-data-acess/product-erp-data-acess";
@@ -11,7 +9,7 @@ import { SendInventoryService } from "./modules/products/services/send-inventory
 import { VinculateProduct } from "./modules/products/services/vinculate-product";
 import ConfigApi from "./shared/api";
 import { ApplicationConfigDataAcess } from "./modules/application-config/data-acess/application-config-data-acess";
-const cron = require('node-cron')
+import { TokenController } from "./modules/authorization/controller/token-controller";
 const router = Router();
 
 
@@ -35,7 +33,7 @@ res.render('index',{'produtos' : produtos, 'sincronizados':sincronizados, 'tabel
  })
 
   router.get('/callback', async (req, res, next) => {
-   const apitokenController = new TokenController;
+   const apitokenController = new TokenController();
     const token = apitokenController.obterToken(req,res,next);
   });
 

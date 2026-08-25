@@ -39,7 +39,10 @@ import ConfigApi from './shared/api';
                     })
                 })
                 async function tarefas(){
-                    const applicationConfigDataAcess = new ApplicationConfigDataAcess();
+                          const applicationConfigDataAcess = new ApplicationConfigDataAcess();
+                        const resultConfig = await applicationConfigDataAcess.buscaConfig();
+
+                        if(resultConfig.length > 0){
 
                         const productErpDataAcess = new ProductErpDataAcess();
                         const productApplicationDataAcess = new ProductApplicationDataAcess();
@@ -48,9 +51,7 @@ import ConfigApi from './shared/api';
 
                         const sendInventoryService = new SendInventoryService(productErpDataAcess,productApplicationDataAcess,api,getDefaultDeposit);
                         const sendInventoryJob = new SendInventoryJob( productApplicationDataAcess, sendInventoryService);
-                        const resultConfig = await applicationConfigDataAcess.buscaConfig();
 
-                        if(resultConfig.length > 0){
                             const config = resultConfig[0];
 
                             if (config.enviar_estoque === 1) {
